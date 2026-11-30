@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ease Studio</title>
+  <script>
+    // Set the theme before CSS paints so the panel never flashes.
+    (function () {
+      var saved = null; try { saved = localStorage.getItem('es-theme'); } catch (e) {}
+      var sys = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', saved || sys);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+</svg>
+
+<div id="app">
+  <main class="content">
+    <header class="bar">
+      <div class="seg" id="modeSeg">
+        <button data-v="bezier" class="on">Bezier</button>
+        <button data-v="spring">Spring</button>
+        <button data-v="bounce">Bounce</button>
+      </div>
+      <button class="icon-btn ghost" id="btnSettings" title="Settings"><svg class="ic"><use href="#i-settings"/></svg></button>
+    </header>
+
+    <section class="graph-wrap">
+      <canvas id="graph" title="Drag handles · Shift snaps · Double-click resets"></canvas>
+      <div class="graph-tools">
+        <div class="seg small" id="axisSeg" hidden>
+          <button data-v="0" class="on ax-x">X</button>
+          <button data-v="1" class="ax-y">Y</button>
+        </div>
+        <button class="chip" id="btnPlay" title="Play / pause the motion preview"></button>
+        <button class="chip" id="btnCurveMenu" title="More curve tools"><svg class="ic"><use href="#i-more"/></svg></button>
+      </div>
+    </section>
+
+    <section class="controls" id="bezierControls">
+      <div class="row">
+        <input id="cssField" class="grow mono" spellcheck="false" title="Edit or paste any cubic-bezier() / 4 numbers">
+        <button id="btnCopyCss" title="Copy cubic-bezier()">Copy</button>
+      </div>
+    </section>
+
+    <section class="controls" id="springControls" hidden>
+      <div class="slider"><label for="sStiffness">Stiffness</label><input type="number" id="nStiffness" step="1"><input type="range" id="sStiffness" min="10" max="1000" step="1"></div>
+      <div class="slider"><label for="sDamping">Damping</label><input type="number" id="nDamping" step="0.5"><input type="range" id="sDamping" min="0" max="150" step="0.5"></div>
+      <div class="slider"><label for="sMass">Mass</label><input type="number" id="nMass" step="0.1"><input type="range" id="sMass" min="0.1" max="10" step="0.1"></div>
+      <div class="slider"><label for="sVelocity">Velocity</label><input type="number" id="nVelocity" step="0.5"><input type="range" id="sVelocity" min="-20" max="20" step="0.5"></div>
+      <div class="row between">
+        <span class="meta mono" id="springMeta"></span>
+        <div class="seg small" id="springApplySeg" title="Bake = real keyframes · Expression = live, editable sliders">
+          <button data-v="bake" class="on">Bake</button>
+          <button data-v="expr">Expression</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" id="bounceControls" hidden>
+      <div class="slider"><label for="sBounces">Bounces</label><input type="number" id="nBounces" step="1"><input type="range" id="sBounces" min="1" max="8" step="1"></div>
+      <div class="slider"><label for="sRestitution">Elasticity</label><input type="number" id="nRestitution" step="0.01"><input type="range" id="sRestitution" min="0.1" max="0.9" step="0.01"></div>
+      <span class="meta" id="bounceMeta"></span>
+    </section>
+
+    <section class="library">
+      <div class="tabs" id="libTabs">
+        <button data-v="presets" class="on">Presets</button>
+        <button data-v="mine">Mine</button>
+        <button data-v="shared">Shared</button>
+        <button data-v="recent">Recent</button>
+        <button class="icon-btn ghost small" id="btnLibMenu" title="Import, export and folders"><svg class="ic"><use href="#i-more"/></svg></button>
+      </div>
+      <div class="search">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="search" type="search" placeholder="Search names or #tags" spellcheck="false">
+      </div>
+      <div class="tags" id="tagBar"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <details class="tools" id="toolsBox">
+      <summary>Stagger and batch <svg class="ic chev"><use href="#i-chevron"/></svg></summary>
+      <div class="form">
+        <label>Offset<span><input type="number" id="stFrames" class="mono" value="2" step="1"> frames</span></label>
+        <label>Move<select id="stTarget"><option value="layers">Layers</option><option value="keys">Keyframes</option></select></label>
+        <label>Order<select id="stOrder"><option value="selection">Selection order</option><option value="index">Layer order</option><option value="random">Random</option></select></label>
+        <label>Spacing<select id="stDist"><option value="linear">Even</option><option value="curve">Follow current curve</option></select></label>
+        <label class="chk"><input type="checkbox" id="stReverse"> Reverse</label>
+      </div>
+      <div class="row">
+        <button id="btnStagger" class="grow">Stagger layers</button>
+        <button id="btnApplyAll" class="grow" title="Apply the current curve to every keyframe on the selected properties (or layers)">Ease all keys</button>
+      </div>
+    </details>
+  </main>
+
+  <footer class="dock">
+    <div class="status" id="status"></div>
+    <div class="row">
+      <button id="btnApply" class="primary grow">Apply</button>
+      <select id="applyMode" title="Which keyframes of each pair to ease">
+        <option value="both">In and out</option>
+        <option value="start">Out only</option>
+        <option value="end">In only</option>
+      </select>
+      <button id="btnSave" title="Save to library">Save</button>
+      <button class="icon-btn" id="btnExport" title="Export code for developers"><svg class="ic"><use href="#i-code"/></svg></button>
+    </div>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+<div class="menu" id="menu" hidden></div>
+
+<script src="js/cep.js"></script>
+<script src="js/curve.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/export.js"></script>
+<script src="js/library.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
