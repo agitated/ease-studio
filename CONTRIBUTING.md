@@ -38,7 +38,7 @@ git tag 1.1.0
 git push origin 1.1.0
 ```
 
-GitHub Actions then publishes a Release with `ease-studio-1.1.0.zip`. The version is stamped into the manifest automatically. People download that zip, unzip it and run the installer.
+Or, on GitHub, **Releases → Draft a new release**, type a new tag such as `1.1.0` and publish. Either way, GitHub Actions then builds with `ease-studio-1.1.0.zip`. The version is stamped into the manifest automatically. People download that zip, unzip it and run the installer.
 
 ## Ground rules
 
