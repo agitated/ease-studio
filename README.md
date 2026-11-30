@@ -69,7 +69,7 @@ The graph's ⋯ menu has Read curve from selected keys, Reverse, Make symmetric,
 
 ### Library
 
-<img src="docs/images/panel-library.png" alt="The menu for a saved preset, with Apply, Export code, Rename, Edit tags, Share and Delete" align="right" width="220">
+<p><img src="docs/images/panel-library.png" alt="The menu for a saved preset, with Apply, Export code, Rename, Edit tags, Share and Delete" width="300"></p>
 
 The library has 4 tabs:
 
@@ -86,7 +86,7 @@ The ⋯ menu next to the tabs imports and exports Ease Studio JSON files. Import
 
 ### Where your presets are saved
 
-<img src="docs/images/panel-settings.png" alt="Settings, with the library folder, the shared folder and the theme" align="right" width="220">
+<p><img src="docs/images/panel-settings.png" alt="Settings, with the library folder, the shared folder and the theme" width="300"></p>
 
 Select the gear to open Settings and choose 2 folders.
 
