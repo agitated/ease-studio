@@ -21,8 +21,8 @@ cd ease-studio
    - Library folders and settings: `js/library.js`
    - After Effects actions: `jsx/host.jsx`
 3. Close and reopen the panel (Window → Extensions → Ease Studio) to see the change.
-   - For the UI only, you can also serve the folder with any local web server and open it in a browser. AE actions are simulated there.
-   - Use DevTools at `http://localhost:8088` while the panel is open in AE.
+   - For UI changes, you can also serve the folder with a local web server and open it in a browser. The browser simulates After Effects actions.
+   - While the panel is open in After Effects, its DevTools are at `http://localhost:8088`.
 4. Run the tests:
    ```bash
    for t in curve physics export host library; do node test/$t.test.js; done
@@ -38,11 +38,13 @@ git tag 1.1.0
 git push origin 1.1.0
 ```
 
-Or, on GitHub, **Releases → Draft a new release**, type a new tag such as `1.1.0` and publish. Either way, GitHub Actions builds `ease-studio-1.1.0.zip` and attaches it to the release. The version is stamped into the manifest automatically. People download that zip, unzip it and run the installer.
+You can also do this on GitHub: select Releases, then Draft a new release, type a new tag such as `1.1.0` and publish it.
+
+GitHub Actions then builds `ease-studio-1.1.0.zip` and attaches it to the release. It adds the version to the manifest for you. People download that zip, unzip it and run the installer.
 
 ## Ground rules
 
 - Keep `jsx/host.jsx` ES3. ExtendScript has no `let`, arrow functions or `JSON`.
-- The panel runs in an older Chromium inside AE, so avoid `?.` and `??` in `js/`.
-- Add or update a test in `test/` when you change maths, library or host behaviour. `host.test.js` mocks AE's keyframe API.
-- The UI follows a small design system: warm paper surfaces, ink as the only action colour, colour only for changing values and status. Use the tokens in `css/style.css` rather than new hex values.
+- The panel runs in an older Chromium inside After Effects, so avoid `?.` and `??` in `js/`.
+- Add or update a test in `test/` when you change maths, library or host behaviour. `host.test.js` copies the After Effects keyframe API.
+- The UI follows a small design system. Surfaces are warm paper, actions are ink, and colour only marks changing values and status. Use the tokens in `css/style.css` instead of new hex values.
